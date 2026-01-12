@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Image Template Generator</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background: #f5f5f5;
+    }
+
+    canvas {
+      border: 2px solid #000;
+      margin-top: 20px;
+      max-width: 100%;
+    }
+
+    button, input {
+      padding: 10px 15px;
+      margin: 5px;
+      font-size: 16px;
+    }
+  </style>
+</head>
+<body>
+
+<h2>Upload an Image</h2>
+<input type="file" id="upload" accept="image/*"><br><br>
+
+<button onclick="applyTemplate()">Generate Image</button>
+<button onclick="downloadImage()">Download Image</button><br><br>
+
+<button onclick="setTemplate(1)">Template 1</button>
+<button onclick="setTemplate(2)">Template 2</button>
+<button onclick="setTemplate(3)">Template 3</button><br><br>
+
+<canvas id="canvas" width="700" height="1080"></canvas>
+
+<script>
+  // ----------------------
+  // Multiple Template Generator
+  // ----------------------
+  let currentTemplate = 1; // default template
+
+  function setTemplate(num) {
+    currentTemplate = num;
+    alert("Template " + num + " selected");
+  }
+
+  function applyTemplate() {
+    const upload = document.getElementById("upload");
+    const canvas = document.getElementById("canvas");
+    const ctx = canvas.getContext("2d");
+
+    const file = upload.files[0];
+
+    if (!file) {
+      alert("Please upload an image first");
+      return;
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = function (event) {
+      const img = new Image();
+
+      img.onload = function () {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        const scale = Math.max(
+          canvas.width / img.width,
+          canvas.height / img.height
+        );
+        const x = (canvas.width - img.width * scale) / 2;
+        const y = (canvas.height - img.height * scale) / 2;
+
+        ctx.drawImage(img, x, y, img.width * scale, img.height * scale);
+
+        // Templates
+        if (currentTemplate === 1) {
+          ctx.fillStyle = "rgba(0,0,0,0.3)";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.fillStyle = "white";
+          ctx.font = "bold 60px Arial";
+          ctx.fillText("ARDDY AND AYOX", 200, 1000);
+        }
+
+        if (currentTemplate === 2) {
+          ctx.fillStyle = "rgba(255,255,255,0.3)";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.fillStyle = "black";
+          ctx.font = "bold 40px Arial";
+          ctx.fillText("AYOX AND ARDDY", 250, 900);
+        }
+
+        if (currentTemplate === 3) {
+          ctx.fillStyle = "yellow";
+          ctx.font = "bold 70px Arial";
+          ctx.fillText("ARDDY AND AYOX", 150, 540);
+        }
+      };
+
+      img.src = event.target.result;
+    };
+
+    reader.readAsDataURL(file);
+  }
+
+  function downloadImage() {
+    const canvas = document.getElementById("canvas");
+    const link = document.createElement("a");
+    link.download = "my_template_image.png";
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+  }
+</script>
+
+</body>
+</html>
